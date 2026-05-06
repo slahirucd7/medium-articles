@@ -1,0 +1,31 @@
+name: sensitive-data-filter
+version: v1.0.0
+displayName: Sensitive Data Filter
+description: |
+  Intercepts both incoming requests and outgoing responses to prevent sensitive data exposure.
+  Reads the caller's role from request headers to determine filtering rules, scans the request
+  body for configured security words and blocks requests that exceed a detection threshold, then
+  redacts any sensitive words found in the response body and stamps audit headers so clients and
+  downstream services know the content was screened.
+
+parameters:
+  type: object
+  properties:
+    securityWord:
+      type: string
+      description: |
+        The word to search for in the request and response bodies. Detection and redaction
+        are case-insensitive, so "password", "PASSWORD", and "Password" are all matched.
+    detectionThreshold:
+      type: integer
+      description: |
+        Maximum number of allowed security word occurrences in the request body before the
+        request is blocked with a 400 response. Defaults to 0, meaning any detection blocks
+        the request. Admin callers (x-user-role: admin) bypass this check entirely.
+      default: 0
+  required:
+    - securityWord
+
+systemParameters:
+  type: object
+  properties: {}
